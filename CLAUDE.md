@@ -30,7 +30,7 @@ specs/       Feature specs — drive the build loop
 ```bash
 bun install
 bun typecheck     # tsc --noEmit
-bun test          # vitest run
+bun run test      # vitest run (NOT `bun test` — that's Bun's built-in runner)
 bun start         # run the CLI
 ```
 
@@ -54,4 +54,5 @@ Workflow: open `claude` interactively in this dir, then in another terminal run 
 
 - Stage files explicitly, never `git add -A`
 - Always `bun typecheck` before committing
+- Run tests with `bun run test` or `bunx vitest run` — `bun test` invokes Bun's built-in runner and won't execute Vitest tests correctly
 - One task per loop iteration

@@ -106,7 +106,7 @@ Wait for `<promise>ALL_TASKS_COMPLETE</promise>`. Cancel mid-run any time with `
 After the loop finishes:
 
 ```bash
-bun test
+bun run test    # vitest run — note: NOT `bun test`, which is Bun's built-in runner
 bun start render welcome --var name=Alice --var product=PromptDeck --var trial_end=2026-06-01
 ```
 

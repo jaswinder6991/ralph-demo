@@ -53,8 +53,10 @@ bunx vitest run tests/[specific-test-file].test.ts
 For changes touching multiple files:
 
 ```bash
-bun typecheck && bun test
+bun typecheck && bun run test
 ```
+
+NOTE: Use `bun run test` (which invokes the `vitest run` script) or `bunx vitest run`. Do NOT use `bun test` — that runs Bun's built-in test runner, which won't execute Vitest tests correctly.
 
 ### Step 6: Handle failures
 
