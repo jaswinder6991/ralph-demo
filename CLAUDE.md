@@ -36,14 +36,19 @@ bun start         # run the CLI
 
 ## Ralph Wiggum loop
 
-This repo uses the [ralph-wiggum plugin](.claude/plugins/ralph-wiggum/) for self-referential iteration:
+This repo uses the ralph-wiggum plugin for self-referential iteration. Install once globally:
 
+```bash
+claude plugin install ralph-wiggum@claude-plugins-official
+```
+
+Then:
 - `specs/` — feature specifications
 - `PROMPT_plan.md` — planning prompt → produces `IMPLEMENTATION_PLAN.md`
 - `PROMPT_build.md` — build prompt → picks one task, implements, validates, commits
-- `loop.sh` — convenience wrapper
+- `loop.sh` — paste-helper that prints the `/ralph-loop ...` command
 
-Run `./loop.sh plan` then `./loop.sh build`. See `README.md` for the full walkthrough.
+Workflow: open `claude` interactively in this dir, then in another terminal run `./loop.sh plan` and paste the printed command into the Claude session. See `README.md`.
 
 ## Guardrails
 

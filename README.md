@@ -48,32 +48,58 @@ The trick is the split: planning is read-heavy and produces a checklist; buildin
 
 ## Quickstart
 
-Prereqs: [Bun](https://bun.sh), [Claude Code](https://claude.com/claude-code), and the [ralph-wiggum plugin](https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum) (already vendored at `.claude/plugins/ralph-wiggum/`).
+Prereqs: [Bun](https://bun.sh) and [Claude Code](https://claude.com/claude-code).
 
-The loop runs **inside an interactive Claude session** — `loop.sh` is just a helper that prints the slash command for you to paste.
+### 1. Install the ralph-wiggum plugin (one-time)
+
+The loop is implemented as a Claude Code plugin you install globally:
+
+```bash
+# The official Anthropic marketplace is usually pre-registered. If not:
+claude plugin marketplace add anthropics/claude-plugins-official
+
+# Install the plugin
+claude plugin install ralph-wiggum@claude-plugins-official
+
+# Verify
+claude plugin list   # should show ralph-wiggum
+```
+
+If the package name above is off, run `claude plugin marketplace list` then browse the marketplace for the exact name. The plugin source is [here](https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum).
+
+### 2. Clone and install
 
 ```bash
 git clone <this-repo> prompt-deck && cd prompt-deck
 bun install
+```
 
-# Open Claude in this directory
+### 3. Open Claude in the project
+
+The loop runs **inside an interactive Claude session** — `loop.sh` is just a helper that prints the slash command for you to paste.
+
+```bash
 claude
 ```
 
-Then in another terminal:
+### 4. Run the planning loop
+
+In another terminal:
 
 ```bash
-# 1. Get the planning command, paste it into your Claude session
 ./loop.sh plan
 ```
 
-Wait for the session to emit `<promise>PLANNING_COMPLETE</promise>`, then inspect `IMPLEMENTATION_PLAN.md`. Then:
+Copy the `/ralph-loop ...` line it prints, paste into your Claude session. Wait for `<promise>PLANNING_COMPLETE</promise>`, then inspect `IMPLEMENTATION_PLAN.md`.
+
+### 5. Run the build loop
 
 ```bash
-# 2. Get the build command, paste it into the same Claude session
 ./loop.sh build           # default 25 iterations
 ./loop.sh build 10        # 10 iterations
 ```
+
+Paste the printed command into the same Claude session.
 
 Wait for `<promise>ALL_TASKS_COMPLETE</promise>`. Cancel mid-run any time with `/cancel-ralph` in the Claude session.
 
@@ -119,10 +145,9 @@ Two helpers make it ergonomic:
 
 ## Adapting this to your repo
 
-Copy these files into your project:
+Install the plugin globally (`claude plugin install ralph-wiggum@claude-plugins-official`), then copy these files into your project:
 
 ```
-.claude/plugins/ralph-wiggum/   ← the plugin (verbatim)
 PROMPT_plan.md                  ← edit step 5 to match your stack
 PROMPT_build.md                 ← edit step 5 (validation commands) to match your test runner
 loop.sh                         ← edit if you need extra preflight checks (e.g. docker)
@@ -161,17 +186,18 @@ check_docker() { docker info &>/dev/null || { error "Start Docker"; exit 1; }; }
 
 ```
 prompt-deck/
-├── .claude/plugins/ralph-wiggum/   the loop plugin
 ├── prompts/                        sample templates the CLI consumes
 ├── specs/                          3 feature specs that drive the loop
 ├── src/index.ts                    CLI entry (stub — the loop fills it in)
 ├── tests/                          (created by the loop)
 ├── PROMPT_plan.md                  planning prompt
 ├── PROMPT_build.md                 build prompt
-├── loop.sh                         convenience wrapper
+├── loop.sh                         convenience wrapper (paste-helper)
 ├── CLAUDE.md                       project conventions
 └── README.md                       you are here
 ```
+
+The ralph-wiggum plugin itself is installed globally via `claude plugin install`, not vendored in this repo.
 
 ---
 
