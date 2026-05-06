@@ -1,0 +1,20 @@
+{
+  "name": "prompt-deck",
+  "version": "0.0.0",
+  "description": "Tiny prompt-template CLI — also a demo of the Ralph Wiggum self-referential build loop",
+  "type": "module",
+  "bin": {
+    "prompt-deck": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

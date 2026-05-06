@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Ralph Wiggum loop logs (if you wire them up)
+.claude/loop-logs/
+
+# IMPLEMENTATION_PLAN.md is intentionally NOT ignored — it's shared state
+# between loop iterations and should be committed.
