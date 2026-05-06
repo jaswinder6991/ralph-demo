@@ -3,8 +3,9 @@ dist/
 .DS_Store
 *.log
 
-# Ralph Wiggum loop logs (if you wire them up)
+# Ralph Wiggum loop transient state — never commit
 .claude/loop-logs/
+.claude/ralph-loop.local.md
 
 # IMPLEMENTATION_PLAN.md is intentionally NOT ignored — it's shared state
 # between loop iterations and should be committed.

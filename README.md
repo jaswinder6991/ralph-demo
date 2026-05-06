@@ -50,28 +50,37 @@ The trick is the split: planning is read-heavy and produces a checklist; buildin
 
 Prereqs: [Bun](https://bun.sh), [Claude Code](https://claude.com/claude-code), and the [ralph-wiggum plugin](https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum) (already vendored at `.claude/plugins/ralph-wiggum/`).
 
+The loop runs **inside an interactive Claude session** — `loop.sh` is just a helper that prints the slash command for you to paste.
+
 ```bash
 git clone <this-repo> prompt-deck && cd prompt-deck
 bun install
 
-# 1. Generate the plan from specs/
-./loop.sh plan
-
-# 2. Inspect IMPLEMENTATION_PLAN.md
-cat IMPLEMENTATION_PLAN.md
-
-# 3. Run the build loop
-./loop.sh build           # default 25 iterations
-./loop.sh build --yolo 10 # 10 iterations, no permission prompts (sandbox only!)
-
-# Cancel anytime:
-/cancel-ralph             # inside the Claude session
+# Open Claude in this directory
+claude
 ```
+
+Then in another terminal:
+
+```bash
+# 1. Get the planning command, paste it into your Claude session
+./loop.sh plan
+```
+
+Wait for the session to emit `<promise>PLANNING_COMPLETE</promise>`, then inspect `IMPLEMENTATION_PLAN.md`. Then:
+
+```bash
+# 2. Get the build command, paste it into the same Claude session
+./loop.sh build           # default 25 iterations
+./loop.sh build 10        # 10 iterations
+```
+
+Wait for `<promise>ALL_TASKS_COMPLETE</promise>`. Cancel mid-run any time with `/cancel-ralph` in the Claude session.
 
 After the loop finishes:
 
 ```bash
-bun test         # all green
+bun test
 bun start render welcome --var name=Alice --var product=PromptDeck --var trial_end=2026-06-01
 ```
 
@@ -84,10 +93,10 @@ bun start render welcome --var name=Alice --var product=PromptDeck --var trial_e
 3. Implements it (one file, one test, one commit)
 4. Runs `bun typecheck` + the relevant `vitest` file
 5. Checks the box, commits both the code and the plan update together
-6. Prints `TASK_COMPLETE: <id>` and exits
-7. The Stop hook sees no `<promise>` tag → re-fires the same prompt → goto 1
+6. Prints `TASK_COMPLETE: <id>` and tries to end the turn
+7. The Stop hook (in `.claude/plugins/ralph-wiggum/`) sees no `<promise>` tag in the last assistant message → returns `{"decision": "block", "reason": <prompt>}` to Claude, which re-injects the same prompt and continues → goto 1
 
-When every task is checked, the model emits `<promise>ALL_TASKS_COMPLETE</promise>` and the hook stops the loop.
+When every task is checked, the model emits `<promise>ALL_TASKS_COMPLETE</promise>` and the hook lets the session exit cleanly. State is kept in `.claude/ralph-loop.local.md` (gitignored) so iteration count and prompt survive across the loop.
 
 ---
 
@@ -130,13 +139,11 @@ Then customize:
 
 ### Optional preflight checks in `loop.sh`
 
-If your tests need a database, a Docker daemon, a service running on a port — add a check before invoking Claude. For example:
+If your tests need a database, a Docker daemon, or a service on a port, add a check at the top of `run_build` before printing the slash command. Failing fast in shell is much cheaper than realising mid-loop that Postgres isn't up:
 
 ```bash
 check_docker() { docker info &>/dev/null || { error "Start Docker"; exit 1; }; }
 ```
-
-Call it from `run_build` before `claude` is invoked. Failing fast in shell is far cheaper than a stuck Claude turn.
 
 ---
 
