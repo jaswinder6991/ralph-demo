@@ -39,7 +39,8 @@ bun start         # run the CLI
 This repo uses the ralph-wiggum plugin for self-referential iteration. Install once globally:
 
 ```bash
-claude plugin install ralph-wiggum@claude-plugins-official
+claude plugin marketplace add anthropics/claude-code
+claude plugin install ralph-wiggum@claude-code-plugins
 ```
 
 Then:

@@ -52,20 +52,20 @@ Prereqs: [Bun](https://bun.sh) and [Claude Code](https://claude.com/claude-code)
 
 ### 1. Install the ralph-wiggum plugin (one-time)
 
-The loop is implemented as a Claude Code plugin you install globally:
+The loop is implemented as a Claude Code plugin you install globally. The plugin lives in the [anthropics/claude-code](https://github.com/anthropics/claude-code) repo, which is itself a Claude Code marketplace:
 
 ```bash
-# The official Anthropic marketplace is usually pre-registered. If not:
-claude plugin marketplace add anthropics/claude-plugins-official
+# Register the repo as a marketplace (auto-named claude-code-plugins)
+claude plugin marketplace add anthropics/claude-code
 
 # Install the plugin
-claude plugin install ralph-wiggum@claude-plugins-official
+claude plugin install ralph-wiggum@claude-code-plugins
 
 # Verify
-claude plugin list   # should show ralph-wiggum
+claude plugin list   # should show ralph-wiggum@claude-code-plugins
 ```
 
-If the package name above is off, run `claude plugin marketplace list` then browse the marketplace for the exact name. The plugin source is [here](https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum).
+Plugin source: [github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum](https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum).
 
 ### 2. Clone and install
 
@@ -145,7 +145,7 @@ Two helpers make it ergonomic:
 
 ## Adapting this to your repo
 
-Install the plugin globally (`claude plugin install ralph-wiggum@claude-plugins-official`), then copy these files into your project:
+Install the plugin globally (see step 1 of the Quickstart), then copy these files into your project:
 
 ```
 PROMPT_plan.md                  ← edit step 5 to match your stack
